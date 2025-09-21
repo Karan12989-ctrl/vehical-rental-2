@@ -1,0 +1,5 @@
+Vehicle Rental Management: Manage vehicle availability and booking details.
+Skills Required
+SQL for vehicle and rental data.
+Real-time updates.
+UI for customers and admin(Interface in HTML/Python/C)..

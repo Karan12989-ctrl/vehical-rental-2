@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Admin Dashboard</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      padding: 0;
+      background: #f4f4f4;
+    }
+    .navbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      background: rgba(0, 0, 0, 0.6);
+      color: #fff;
+      display: flex;
+      justify-content: space-between;
+      padding: 12px 40px;
+      font-size: 16px;
+    }
+    .navbar .nav-left { font-weight: bold; }
+    .navbar .nav-right a {
+      color: #fff;
+      margin-left: 20px;
+      text-decoration: none;
+      transition: 0.3s;
+    }
+    .navbar .nav-right a:hover { color: #ffd700; }
+    header {
+      text-align: center;
+      padding: 80px 20px 20px;
+      background: #4a148c;
+      color: white;
+    }
+    .table-wrap {
+      overflow-x: auto;
+      padding: 20px;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: #fff;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+    }
+    th, td {
+      border: 1px solid #ccc;
+      padding: 8px;
+      text-align: center;
+    }
+    th {
+      background: #eee;
+      font-weight: bold;
+    }
+    td button {
+      padding: 6px 12px;
+      background: red;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      transition: background 0.3s, transform 0.2s;
+    }
+    td button:hover {
+      background: darkred;
+      transform: scale(1.05);
+    }
+  </style>
+</head>
+<body>
+  <!-- Navbar -->
+  <nav class="navbar">
+    <div class="nav-left">🚗 Vehicle Rental Admin</div>
+    <div class="nav-right">
+      <a href="index.html">Home</a>
+      <a href="#contact">Contact</a>
+      <a href="#help">Help</a>
+    </div>
+  </nav>
+
+  <!-- Header -->
+  <header>
+    <h2>Admin Dashboard • Manage Bookings</h2>
+  </header>
+
+  <!-- Bookings Table -->
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Customer</th>
+          <th>Mobile</th>
+          <th>Email</th>
+          <th>Driving License</th>
+          <th>Vehicle</th>
+          <th>Start Date</th>
+          <th>End Date</th>
+          <th>Cost</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody id="booking-list"></tbody>
+    </table>
+  </div>
+
+  <script>
+    // Vehicles dataset (for availability updates)
+    const vehicles = [
+      { id: 1, model: "Maruti Swift (Petrol)", plate: "MH01AA1001", rate: 200, avg: "18 km/l", type: "Petrol", available: 10, img: "/1.jpeg" },
+      { id: 2, model: "Honda City (Petrol)", plate: "MH01AA1002", rate: 250, avg: "17 km/l", type: "Petrol", available: 10, img: "/2.jpeg" },
+      { id: 3, model: "Hyundai i20 (Petrol)", plate: "MH01AA1003", rate: 220, avg: "19 km/l", type: "Petrol", available: 10, img: "/3.jpeg" },
+      { id: 4, model: "Toyota Glanza (Petrol)", plate: "MH01AA1004", rate: 230, avg: "18 km/l", type: "Petrol", available: 10, img: "/4.jpeg" },
+      { id: 5, model: "Kia Sonet (Petrol)", plate: "MH01AA1005", rate: 260, avg: "16 km/l", type: "Petrol", available: 10, img: "/5.jpeg" },
+      { id: 6, model: "Mahindra Scorpio (Diesel)", plate: "MH01AA1006", rate: 300, avg: "15 km/l", type: "Diesel", available: 10, img: "/6.jpeg" },
+      { id: 7, model: "Tata Safari (Diesel)", plate: "MH01AA1007", rate: 320, avg: "14 km/l", type: "Diesel", available: 10, img: "/7.jpeg" },
+      { id: 8, model: "Hyundai Creta (Diesel)", plate: "MH01AA1008", rate: 280, avg: "16 km/l", type: "Diesel", available: 10, img: "/8.jpeg" },
+      { id: 9, model: "Ford Endeavour (Diesel)", plate: "MH01AA1009", rate: 350, avg: "13 km/l", type: "Diesel", available: 10, img: "/9.jpeg" },
+      { id: 10, model: "Jeep Compass (Diesel)", plate: "MH01AA1010", rate: 330, avg: "14 km/l", type: "Diesel", available: 10, img: "/10.jpeg" },
+      { id: 11, model: "Tata Nexon EV", plate: "MH01AA1011", rate: 280, avg: "320 km/charge", type: "EV", available: 10, img: "/11.jpeg" },
+      { id: 12, model: "MG ZS EV", plate: "MH01AA1012", rate: 300, avg: "350 km/charge", type: "EV", available: 10, img: "/12.jpeg" },
+      { id: 13, model: "Hyundai Kona EV", plate: "MH01AA1013", rate: 320, avg: "305 km/charge", type: "EV", available: 10, img: "/13.jpeg" },
+      { id: 14, model: "Tesla Model 3", plate: "MH01AA1014", rate: 500, avg: "500 km/charge", type: "EV", available: 10, img: "/14.jpeg" },
+      { id: 15, model: "Mahindra XUV400 EV", plate: "MH01AA1015", rate: 350, avg: "375 km/charge", type: "EV", available: 10, img: "/15.jpeg" }
+    ];
+
+    // Load vehicles from localStorage
+    const savedVehicles = JSON.parse(localStorage.getItem('vehicles'));
+    if (savedVehicles) {
+      vehicles.forEach((v, i) => {
+        v.available = savedVehicles.find(sv => sv.id === v.id)?.available ?? v.available;
+      });
+    }
+
+    // Function to save vehicles to localStorage
+    function saveVehicles() {
+      localStorage.setItem('vehicles', JSON.stringify(vehicles));
+    }
+
+    // Load bookings from localStorage
+    let bookings = JSON.parse(localStorage.getItem('bookings')) || [];
+
+    // Function to render bookings
+    function renderBookings() {
+      const bookingListTbody = document.getElementById('booking-list');
+      if (!bookingListTbody) return;
+
+      bookingListTbody.innerHTML = '';
+      bookings.forEach((b, i) => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${b.customer}</td>
+          <td>${b.mobile}</td>
+          <td>${b.email}</td>
+          <td>${b.dl}</td>
+          <td>${b.vehicle.model} (${b.vehicle.plate})</td>
+          <td>${new Date(b.start).toLocaleString()}</td>
+          <td>${new Date(b.end).toLocaleString()}</td>
+          <td>₹${b.cost}</td>
+          <td><button onclick="deleteBooking(${i})">Delete</button></td>
+        `;
+        bookingListTbody.appendChild(tr);
+      });
+    }
+
+    // Function to delete a booking
+    function deleteBooking(index) {
+      const booking = bookings[index];
+      const vehicle = vehicles.find(v => v.id === booking.vehicle.id);
+      if (vehicle) vehicle.available++;
+      bookings.splice(index, 1);
+      localStorage.setItem('bookings', JSON.stringify(bookings));
+      saveVehicles();
+      renderBookings();
+    }
+
+    // Initialize
+    window.onload = function() {
+      renderBookings();
+    };
+  </script>
+</body>
+</html>

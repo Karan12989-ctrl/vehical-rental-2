@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Customer Dashboard</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #f8f9fa;
+    }
+
+    /* Navbar */
+    .navbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #333;
+      color: white;
+      padding: 10px 20px;
+    }
+    .navbar .logo { font-size: 22px; font-weight: bold; }
+    .navbar nav a {
+      color: white;
+      margin: 0 10px;
+      text-decoration: none;
+    }
+    .navbar nav a:hover { text-decoration: underline; }
+    .search-bar input {
+      padding: 5px;
+      border-radius: 4px;
+      border: none;
+      transition: border-color 0.3s, box-shadow 0.3s;
+    }
+    .search-bar input:focus {
+      border-color: #4a148c;
+      box-shadow: 0 0 5px rgba(74, 20, 140, 0.5);
+      outline: none;
+    }
+
+    /* Header */
+    .header {
+      text-align: center;
+      background: #4a148c;
+      color: white;
+      padding: 20px 10px;
+    }
+    .stats-bar {
+      display: inline-block;
+      margin-top: 10px;
+      padding: 10px 20px;
+      border-radius: 25px;
+      background: #5e35b1;
+      color: white;
+      font-weight: bold;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.3);
+      transition: transform 0.3s;
+    }
+    .stats-bar:hover { transform: scale(1.05); }
+
+    /* Car Grid */
+    .car-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 20px;
+      padding: 20px;
+    }
+    .car-card {
+      background: #fff;
+      border-radius: 10px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+      overflow: hidden;
+      transition: transform 0.2s;
+    }
+    .car-card:hover { transform: scale(1.03); }
+    .car-card img {
+      width: 100%;
+      height: 160px;
+      object-fit: cover;
+    }
+    .car-info {
+      padding: 15px;
+    }
+    .car-info h3 { margin: 0; font-size: 18px; }
+    .car-info p { margin: 5px 0; color: #555; }
+    .book-btn {
+      display: block;
+      text-align: center;
+      margin: 10px auto;
+      padding: 8px 15px;
+      background: #4a148c;
+      color: white;
+      border: none;
+      border-radius: 20px;
+      cursor: pointer;
+      transition: background 0.3s, transform 0.2s;
+    }
+    .book-btn:hover { 
+      background: #6a1b9a;
+      transform: scale(1.05);
+    }
+    .book-btn:disabled { 
+      background: #ccc; 
+      cursor: not-allowed; 
+      transform: none;
+    }
+
+    /* Modal Styles */
+    .booking-modal {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.6);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      visibility: hidden;
+      transition: visibility 0.3s;
+    }
+    .booking-modal[aria-hidden="false"] { visibility: visible; }
+    .booking-box {
+      background: #fff;
+      padding: 20px;
+      border-radius: 8px;
+      width: 300px;
+      position: relative;
+      animation: fadeIn 0.5s ease;
+    }
+    .close-btn {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      background: red;
+      color: white;
+      border: none;
+      border-radius: 50%;
+      width: 30px;
+      height: 30px;
+      cursor: pointer;
+      transition: background 0.3s, transform 0.2s;
+    }
+    .close-btn:hover {
+      background: darkred;
+      transform: scale(1.1);
+    }
+    .booking-box input,
+    .booking-box select {
+      width: 100%;
+      padding: 8px;
+      margin: 5px 0;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      font-size: 14px;
+      transition: border-color 0.3s, box-shadow 0.3s;
+    }
+    .booking-box input:focus,
+    .booking-box select:focus {
+      border-color: #4a148c;
+      box-shadow: 0 0 5px rgba(74, 20, 140, 0.5);
+      outline: none;
+    }
+    .booking-box button[type="submit"] {
+      width: 100%;
+      padding: 8px;
+      margin-top: 10px;
+      background: green;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      transition: background 0.3s, transform 0.2s;
+    }
+    .booking-box button[type="submit"]:hover {
+      background: darkgreen;
+      transform: scale(1.05);
+    }
+
+    /* Animation */
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(-20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+  <!-- Navbar -->
+  <div class="navbar">
+    <div class="logo">🚗 CarRental</div>
+    <nav>
+      <a href="#">Home</a>
+      <a href="#">Contact</a>
+      <a href="#">Help</a>
+    </nav>
+    <div class="search-bar">
+      <input type="text" placeholder="Search cars...">
+    </div>
+  </div>
+
+  <!-- Header with Stats -->
+  <div class="header">
+    <h2>Choose your ride • Safe & Reliable</h2>
+    <div class="stats-bar" id="stats">
+      Models: 0 | Total Stock Left: 0 | Bookings Made: 0
+    </div>
+  </div>
+
+  <!-- Car Cards -->
+  <div class="car-grid" id="carGrid"></div>
+
+  <!-- Booking Modal -->
+  <div class="booking-modal" id="booking-modal" aria-hidden="true">
+    <div class="booking-box">
+      <button class="close-btn" id="close-modal">X</button>
+      <h2>Book a Vehicle</h2>
+      <form id="booking-form">
+        <input type="text" id="customerName" placeholder="Full Name" required>
+        <input type="tel" id="customerMobile" placeholder="Mobile Number" required>
+        <input type="email" id="customerEmail" placeholder="Email" required>
+        <input type="text" id="customerDL" placeholder="Driving License" required>
+        <select id="vehicleSelect" required></select>
+        <input type="datetime-local" id="startDate" required>
+        <input type="datetime-local" id="endDate" required>
+        <button type="submit">Confirm Booking</button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    // Vehicles dataset
+    const vehicles = [
+      { id: 1, model: "Maruti Swift (Petrol)", plate: "MH01AA1001", rate: 200, avg: "18 km/l", type: "Petrol", available: 10, img: "/1.jpeg" },
+      { id: 2, model: "Honda City (Petrol)", plate: "MH01AA1002", rate: 250, avg: "17 km/l", type: "Petrol", available: 10, img: "/2.jpeg" },
+      { id: 3, model: "Hyundai i20 (Petrol)", plate: "MH01AA1003", rate: 220, avg: "19 km/l", type: "Petrol", available: 10, img: "/3.jpeg" },
+      { id: 4, model: "Toyota Glanza (Petrol)", plate: "MH01AA1004", rate: 230, avg: "18 km/l", type: "Petrol", available: 10, img: "/4.jpeg" },
+      { id: 5, model: "Kia Sonet (Petrol)", plate: "MH01AA1005", rate: 260, avg: "16 km/l", type: "Petrol", available: 10, img: "/5.jpeg" },
+      { id: 6, model: "Mahindra Scorpio (Diesel)", plate: "MH01AA1006", rate: 300, avg: "15 km/l", type: "Diesel", available: 10, img: "/6.jpeg" },
+      { id: 7, model: "Tata Safari (Diesel)", plate: "MH01AA1007", rate: 320, avg: "14 km/l", type: "Diesel", available: 10, img: "/7.jpeg" },
+      { id: 8, model: "Hyundai Creta (Diesel)", plate: "MH01AA1008", rate: 280, avg: "16 km/l", type: "Diesel", available: 10, img: "/8.jpeg" },
+      { id: 9, model: "Ford Endeavour (Diesel)", plate: "MH01AA1009", rate: 350, avg: "13 km/l", type: "Diesel", available: 10, img: "/9.jpeg" },
+      { id: 10, model: "Jeep Compass (Diesel)", plate: "MH01AA1010", rate: 330, avg: "14 km/l", type: "Diesel", available: 10, img: "/10.jpeg" },
+      { id: 11, model: "Tata Nexon EV", plate: "MH01AA1011", rate: 280, avg: "320 km/charge", type: "EV", available: 10, img: "/11.jpeg" },
+      { id: 12, model: "MG ZS EV", plate: "MH01AA1012", rate: 300, avg: "350 km/charge", type: "EV", available: 10, img: "/12.jpeg" },
+      { id: 13, model: "Hyundai Kona EV", plate: "MH01AA1013", rate: 320, avg: "305 km/charge", type: "EV", available: 10, img: "/13.jpeg" },
+      { id: 14, model: "Tesla Model 3", plate: "MH01AA1014", rate: 500, avg: "500 km/charge", type: "EV", available: 10, img: "/14.jpeg" },
+      { id: 15, model: "Mahindra XUV400 EV", plate: "MH01AA1015", rate: 350, avg: "375 km/charge", type: "EV", available: 10, img: "/15.jpeg" }
+    ];
+
+    let bookings = JSON.parse(localStorage.getItem('bookings')) || [];
+    const totalPerModel = 25;
+    const totalModels = vehicles.length;
+    const totalCars = totalModels * totalPerModel;
+
+    // Load vehicles from localStorage or use default
+    const savedVehicles = JSON.parse(localStorage.getItem('vehicles'));
+    if (savedVehicles) {
+      vehicles.forEach((v, i) => {
+        v.available = savedVehicles.find(sv => sv.id === v.id)?.available ?? v.available;
+      });
+    }
+
+    // Function to save vehicles to localStorage
+    function saveVehicles() {
+      localStorage.setItem('vehicles', JSON.stringify(vehicles));
+    }
+
+    // Function to update stats bar
+    function updateStats() {
+      const availableCars = vehicles.reduce((sum, v) => sum + v.available, 0);
+      const bookedCars = totalCars - availableCars;
+      document.getElementById("stats").textContent = 
+        `Models: ${totalModels} | Total Stock Left: ${availableCars} | Bookings Made: ${bookedCars}`;
+    }
+
+    // Function to render car cards
+    function renderVehicles() {
+      const carGrid = document.getElementById("carGrid");
+      carGrid.innerHTML = '';
+      vehicles.forEach(v => {
+        const card = document.createElement("div");
+        card.className = "car-card";
+        card.innerHTML = `
+          <img src="${v.img}" alt="${v.model}">
+          <div class="car-info">
+            <h3>${v.model}</h3>
+            <p>Type: ${v.type}</p>
+            <p>Rate: ₹${v.rate}/day</p>
+            <p>Available: ${v.available} / ${totalPerModel}</p>
+            <button class="book-btn" onclick="openBooking(${v.id})" ${v.available === 0 ? 'disabled' : ''}>Book Now</button>
+          </div>
+        `;
+        carGrid.appendChild(card);
+      });
+      updateStats();
+    }
+
+    // Function to open booking modal
+    function openBooking(id) {
+      const modal = document.getElementById("booking-modal");
+      modal.setAttribute("aria-hidden", "false");
+      const vehicleSelect = document.getElementById("vehicleSelect");
+      vehicleSelect.innerHTML = '';
+      vehicles.forEach(v => {
+        const opt = document.createElement("option");
+        opt.value = v.id;
+        opt.textContent = `${v.model} (₹${v.rate}/day)`;
+        if (v.id === id) opt.selected = true;
+        vehicleSelect.appendChild(opt);
+      });
+    }
+
+    // Close modal
+    document.getElementById("close-modal")?.addEventListener("click", () => {
+      document.getElementById("booking-modal").setAttribute("aria-hidden", "true");
+    });
+
+    // Handle booking form submission
+    document.getElementById("booking-form")?.addEventListener("submit", e => {
+      e.preventDefault();
+      const name = document.getElementById("customerName").value;
+      const mobile = document.getElementById("customerMobile").value;
+      const email = document.getElementById("customerEmail").value;
+      const dl = document.getElementById("customerDL").value;
+      const vehicleId = parseInt(document.getElementById("vehicleSelect").value);
+      const start = new Date(document.getElementById("startDate").value);
+      const end = new Date(document.getElementById("endDate").value);
+
+      if (end <= start) {
+        alert("End date must be after start date!");
+        return;
+      }
+
+      const vehicle = vehicles.find(v => v.id === vehicleId);
+      if (vehicle.available <= 0) {
+        alert("Vehicle not available!");
+        return;
+      }
+
+      const hours = Math.ceil((end - start) / 36e5);
+      const cost = hours * vehicle.rate;
+      bookings.push({ customer: name, mobile, email, dl, vehicle, start: start.toISOString(), end: end.toISOString(), cost });
+
+      vehicle.available--;
+      localStorage.setItem('bookings', JSON.stringify(bookings));
+      saveVehicles();
+      renderVehicles();
+      alert(`Booking Confirmed! Total: ₹${cost}`);
+      document.getElementById("booking-modal").setAttribute("aria-hidden", "true");
+      document.getElementById("booking-form").reset();
+    });
+
+    // Initialize
+    window.onload = function() {
+      renderVehicles();
+    };
+  </script>
+</body>
+</html>
